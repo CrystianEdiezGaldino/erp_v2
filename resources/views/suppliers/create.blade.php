@@ -14,7 +14,7 @@
         </a>
     </div>
 
-    <form action="{{ route('suppliers.store') }}" method="POST">
+    <form action="{{ route('suppliers.suppliers.store') }}" method="POST">
         @csrf
         <div class="row">
             <!-- Formulário Principal -->

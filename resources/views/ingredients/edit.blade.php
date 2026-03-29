@@ -10,7 +10,7 @@
             Editar Ingrediente: {{ $ingredient->name }}
         </h4>
         <div>
-            <a href="{{ route('ingredients.show', $ingredient) }}" class="btn btn-outline-info me-2">
+            <a href="{{ route('ingredients.ingredients.show', $ingredient) }}" class="btn btn-outline-info me-2">
                 <i class="bi bi-eye"></i> Visualizar
             </a>
             <a href="{{ route('ingredients.ingredients.index') }}" class="btn btn-outline-secondary">
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <form action="{{ route('ingredients.update', $ingredient) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('ingredients.ingredients.update', $ingredient) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         <div class="row">
@@ -186,7 +186,7 @@
                             </table>
                         </div>
                         <div class="text-center">
-                            <a href="{{ route('stock.movements.index', ['ingredient_id' => $ingredient->id]) }}" class="btn btn-sm btn-outline-primary">
+                            <a href="{{ route('stock.movements', ['ingredient_id' => $ingredient->id]) }}" class="btn btn-sm btn-outline-primary">
                                 Ver Todas as Movimentações
                             </a>
                         </div>
@@ -284,7 +284,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check-lg"></i> Atualizar Ingrediente
                             </button>
-                            <a href="{{ route('ingredients.show', $ingredient) }}" class="btn btn-outline-info">
+                            <a href="{{ route('ingredients.ingredients.show', $ingredient) }}" class="btn btn-outline-info">
                                 <i class="bi bi-eye"></i> Visualizar
                             </a>
                             <a href="{{ route('ingredients.ingredients.index') }}" class="btn btn-outline-secondary">

@@ -199,7 +199,7 @@
                                             </div>
                                         @endif
                                         <div>
-                                            <a href="{{ route('ingredients.show', $movement->ingredient) }}" class="text-decoration-none">
+                                            <a href="{{ route('ingredients.ingredients.show', $movement->ingredient) }}" class="text-decoration-none">
                                                 {{ $movement->ingredient->name }}
                                             </a>
                                             <br><small class="text-muted">{{ $movement->ingredient->unit }}</small>

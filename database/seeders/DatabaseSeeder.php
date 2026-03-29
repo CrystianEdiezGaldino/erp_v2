@@ -23,28 +23,8 @@ class DatabaseSeeder extends Seeder
             SupplierSeeder::class,
             IngredientSeeder::class,
             ProductSeeder::class,
+            AdminUserSeeder::class,
+            DemoTestDataSeeder::class,
         ]);
-
-        // Criar usuário administrador padrão
-        \App\Models\User::factory()->create([
-            'name' => 'Administrador',
-            'email' => 'admin@erp.com',
-            'password' => bcrypt('admin123'),
-            'active' => true,
-        ]);
-
-        // Atribuir papel de admin ao usuário criado
-        $adminUser = \App\Models\User::where('email', 'admin@erp.com')->first();
-        $adminRole = \App\Models\Role::where('name', 'admin')->first();
-        
-        if ($adminUser && $adminRole) {
-            $adminUser->roles()->attach($adminRole->id, [
-                'assigned_at' => now(),
-                'assigned_by' => 1,
-                'active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
     }
 }

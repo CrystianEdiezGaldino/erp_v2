@@ -10,7 +10,7 @@
             Editar Fornecedor: {{ $supplier->name }}
         </h4>
         <div>
-            <a href="{{ route('suppliers.show', $supplier) }}" class="btn btn-outline-info me-2">
+            <a href="{{ route('suppliers.suppliers.show', $supplier) }}" class="btn btn-outline-info me-2">
                 <i class="bi bi-eye"></i> Visualizar
             </a>
             <a href="{{ route('suppliers.suppliers.index') }}" class="btn btn-outline-secondary">
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <form action="{{ route('suppliers.update', $supplier) }}" method="POST">
+    <form action="{{ route('suppliers.suppliers.update', $supplier) }}" method="POST">
         @csrf
         @method('PUT')
         <div class="row">
@@ -305,7 +305,7 @@
                                     @foreach($supplier->ingredients->take(10) as $ingredient)
                                     <tr>
                                         <td>
-                                            <a href="{{ route('ingredients.show', $ingredient) }}" class="text-decoration-none">
+                                            <a href="{{ route('ingredients.ingredients.show', $ingredient) }}" class="text-decoration-none">
                                                 {{ $ingredient->name }}
                                             </a>
                                         </td>
@@ -446,7 +446,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check-lg"></i> Atualizar Fornecedor
                             </button>
-                            <a href="{{ route('suppliers.show', $supplier) }}" class="btn btn-outline-info">
+                            <a href="{{ route('suppliers.suppliers.show', $supplier) }}" class="btn btn-outline-info">
                                 <i class="bi bi-eye"></i> Visualizar
                             </a>
                             <a href="{{ route('suppliers.suppliers.index') }}" class="btn btn-outline-secondary">

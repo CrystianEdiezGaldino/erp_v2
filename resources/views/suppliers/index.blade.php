@@ -9,7 +9,7 @@
             <i class="bi bi-truck me-2"></i>
             Fornecedores
         </h4>
-        <a href="{{ route('suppliers.create') }}" class="btn btn-primary">
+        <a href="{{ route('suppliers.suppliers.create') }}" class="btn btn-primary">
             <i class="bi bi-plus"></i> Novo Fornecedor
         </a>
     </div>
@@ -139,11 +139,11 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group">
-                                            <a href="{{ route('suppliers.show', $supplier) }}" 
+                                            <a href="{{ route('suppliers.suppliers.show', $supplier) }}" 
                                                class="btn btn-outline-info" title="Visualizar">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            <a href="{{ route('suppliers.edit', $supplier) }}" 
+                                            <a href="{{ route('suppliers.suppliers.edit', $supplier) }}" 
                                                class="btn btn-outline-primary" title="Editar">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
@@ -156,13 +156,13 @@
                                             <button type="button" 
                                                     class="btn btn-outline-{{ $supplier->is_active ? 'warning' : 'success' }}" 
                                                     title="{{ $supplier->is_active ? 'Desativar' : 'Ativar' }}"
-                                                    onclick="toggleStatus('{{ route('suppliers.toggle-status', $supplier) }}')">
+                                                    onclick="toggleStatus('{{ route('suppliers.suppliers.toggle-status', $supplier) }}')">
                                                 <i class="bi bi-{{ $supplier->is_active ? 'pause' : 'play' }}"></i>
                                             </button>
                                             <button type="button" 
                                                     class="btn btn-outline-danger" 
                                                     title="Excluir"
-                                                    onclick="deleteSupplier('{{ route('suppliers.destroy', $supplier) }}', '{{ $supplier->name }}')">
+                                                    onclick="deleteSupplier('{{ route('suppliers.suppliers.destroy', $supplier) }}', '{{ $supplier->name }}')">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
@@ -186,7 +186,7 @@
                     <i class="bi bi-truck display-1 text-muted"></i>
                     <h5 class="mt-3 text-muted">Nenhum fornecedor encontrado</h5>
                     <p class="text-muted">Comece criando seu primeiro fornecedor.</p>
-                    <a href="{{ route('suppliers.create') }}" class="btn btn-primary">
+                    <a href="{{ route('suppliers.suppliers.create') }}" class="btn btn-primary">
                         <i class="bi bi-plus"></i> Criar Primeiro Fornecedor
                     </a>
                 </div>
@@ -237,9 +237,10 @@
 function toggleStatus(url) {
     if (confirm('Tem certeza que deseja alterar o status deste fornecedor?')) {
         fetch(url, {
-            method: 'POST',
+            method: 'PATCH',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json',
                 'Content-Type': 'application/json',
             },
         })

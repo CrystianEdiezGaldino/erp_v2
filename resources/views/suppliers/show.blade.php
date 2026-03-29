@@ -13,7 +13,7 @@
             @endif
         </h4>
         <div>
-            <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-primary me-2">
+            <a href="{{ route('suppliers.suppliers.edit', $supplier) }}" class="btn btn-primary me-2">
                 <i class="bi bi-pencil"></i> Editar
             </a>
             <a href="{{ route('suppliers.suppliers.index') }}" class="btn btn-outline-secondary">
@@ -314,11 +314,11 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm">
-                                            <a href="{{ route('ingredients.show', $ingredient) }}" 
+                                            <a href="{{ route('ingredients.ingredients.show', $ingredient) }}" 
                                                class="btn btn-outline-info" title="Visualizar">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            <a href="{{ route('ingredients.edit', $ingredient) }}" 
+                                            <a href="{{ route('ingredients.ingredients.edit', $ingredient) }}" 
                                                class="btn btn-outline-primary" title="Editar">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
@@ -342,7 +342,7 @@
                     <i class="bi bi-box-seam display-1 text-muted mb-3"></i>
                     <h5 class="text-muted">Nenhum ingrediente cadastrado</h5>
                     <p class="text-muted">Este fornecedor ainda não possui ingredientes associados.</p>
-                    <a href="{{ route('ingredients.create', ['supplier' => $supplier->id]) }}" class="btn btn-primary">
+                    <a href="{{ route('ingredients.ingredients.create', ['supplier' => $supplier->id]) }}" class="btn btn-primary">
                         <i class="bi bi-plus-lg"></i> Adicionar Ingrediente
                     </a>
                 </div>
@@ -359,7 +359,7 @@
                 </div>
                 <div class="card-body">
                     <div class="d-grid gap-2">
-                        <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-primary">
+                        <a href="{{ route('suppliers.suppliers.edit', $supplier) }}" class="btn btn-primary">
                             <i class="bi bi-pencil"></i> Editar Fornecedor
                         </a>
                         
@@ -384,7 +384,7 @@
                             @endif
                         </button>
 
-                        <a href="{{ route('ingredients.create', ['supplier' => $supplier->id]) }}" class="btn btn-outline-primary">
+                        <a href="{{ route('ingredients.ingredients.create', ['supplier' => $supplier->id]) }}" class="btn btn-outline-primary">
                             <i class="bi bi-plus-lg"></i> Adicionar Ingrediente
                         </a>
 

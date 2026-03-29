@@ -13,7 +13,7 @@
                         Editar Produto: {{ $product->name }}
                     </h5>
                     <div>
-                        <a href="{{ route('products.show', $product) }}" class="btn btn-outline-info btn-sm">
+                        <a href="{{ route('products.products.show', $product) }}" class="btn btn-outline-info btn-sm">
                             <i class="bi bi-eye"></i> Visualizar
                         </a>
                         <a href="{{ route('products.products.index') }}" class="btn btn-outline-secondary btn-sm">
@@ -22,7 +22,7 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('products.update', $product) }}" method="POST" enctype="multipart/form-data" id="productForm">
+                    <form action="{{ route('products.products.update', $product) }}" method="POST" enctype="multipart/form-data" id="productForm">
                         @csrf
                         @method('PUT')
                         

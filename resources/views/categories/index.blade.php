@@ -11,7 +11,7 @@
                     <i class="bi bi-tags me-2"></i>
                     Categorias
                 </h1>
-                <a href="{{ route('categories.create') }}" class="btn btn-primary">
+                <a href="{{ route('products.categories.create') }}" class="btn btn-primary">
                     <i class="bi bi-plus-circle me-1"></i>
                     Nova Categoria
                 </a>
@@ -94,17 +94,18 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group btn-group-sm" role="group">
-                                                    <a href="{{ route('categories.show', $category) }}" 
+                                                    <a href="{{ route('products.categories.show', $category) }}" 
                                                        class="btn btn-outline-info" title="Visualizar">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
-                                                    <a href="{{ route('categories.edit', $category) }}" 
+                                                    <a href="{{ route('products.categories.edit', $category) }}" 
                                                        class="btn btn-outline-primary" title="Editar">
                                                         <i class="bi bi-pencil"></i>
                                                     </a>
-                                                    <form action="{{ route('categories.toggle-status', $category) }}" 
+                                                    <form action="{{ route('products.categories.toggle-status', $category) }}" 
                                                           method="POST" class="d-inline">
                                                         @csrf
+                                                        @method('PATCH')
                                                         <button type="submit" 
                                                                 class="btn btn-outline-{{ $category->active ? 'warning' : 'success' }}" 
                                                                 title="{{ $category->active ? 'Desativar' : 'Ativar' }}">
@@ -112,7 +113,7 @@
                                                         </button>
                                                     </form>
                                                     @if($category->products_count == 0)
-                                                        <form action="{{ route('categories.destroy', $category) }}" 
+                                                        <form action="{{ route('products.categories.destroy', $category) }}" 
                                                               method="POST" class="d-inline"
                                                               onsubmit="return confirm('Tem certeza que deseja excluir esta categoria?')">
                                                             @csrf
@@ -143,7 +144,7 @@
                             <i class="bi bi-tags display-1 text-muted"></i>
                             <h4 class="mt-3">Nenhuma categoria encontrada</h4>
                             <p class="text-muted">Comece criando sua primeira categoria de produtos.</p>
-                            <a href="{{ route('categories.create') }}" class="btn btn-primary">
+                            <a href="{{ route('products.categories.create') }}" class="btn btn-primary">
                                 <i class="bi bi-plus-circle me-1"></i>
                                 Criar Categoria
                             </a>

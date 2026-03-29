@@ -130,7 +130,7 @@
                                 <i data-lucide="user" class="w-4 h-4"></i>
                                 <span>Perfil</span>
                             </a>
-                            <a href="#" class="user-menu-item">
+                            <a href="{{ route('system.settings.index') }}" class="user-menu-item">
                                 <i data-lucide="settings" class="w-4 h-4"></i>
                                 <span>Configurações</span>
                             </a>

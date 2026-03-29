@@ -14,6 +14,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\CashController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\Api\PaymentMethodController as ApiPaymentMethodController;
+use Illuminate\Http\Request;
+use App\Models\PaymentMethod;
 
 /*
 |--------------------------------------------------------------------------
@@ -77,16 +80,52 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/{id}/cancel', [SaleController::class, 'cancel'])->name('cancel');
     });
     
-    // Módulo de Formas de Pagamento
+    // Módulo de Formas de Pagamento (sessão web + JSON para o mesmo path com Ajax)
     Route::prefix('payment-methods')->name('payment-methods.')->group(function () {
-        Route::get('/', function () {
+        Route::get('/', function (Request $request) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return app(ApiPaymentMethodController::class)->index($request);
+            }
+
             return view('payment-methods.index');
         })->name('index');
+
+        Route::post('/reorder', [ApiPaymentMethodController::class, 'reorder'])->name('reorder');
+        Route::post('/', [ApiPaymentMethodController::class, 'store'])->name('store');
+        Route::put('/{id}', [ApiPaymentMethodController::class, 'update'])->whereNumber('id')->name('update');
+        Route::post('/{id}/toggle-active', [ApiPaymentMethodController::class, 'toggleActive'])->whereNumber('id')->name('toggle-active');
+        Route::delete('/{id}', [ApiPaymentMethodController::class, 'destroy'])->whereNumber('id')->name('destroy');
+
+        Route::get('/{id}/statistics', function (string $id) {
+            $pm = PaymentMethod::with(['payments.sale'])->findOrFail($id);
+            $payments = $pm->payments()->latest()->limit(20)->get();
+            $totalAmount = (float) $pm->payments()->sum('amount');
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total_transactions' => $pm->payments()->count(),
+                    'total_amount' => $totalAmount,
+                    'average_amount' => $pm->payments()->count() > 0
+                        ? $totalAmount / $pm->payments()->count()
+                        : 0,
+                    'usage_percentage' => 0,
+                    'recent_transactions' => $payments->map(function ($p) {
+                        return [
+                            'created_at' => $p->created_at?->toIso8601String(),
+                            'sale_number' => $p->sale?->sale_number ?? '-',
+                            'amount' => (float) $p->amount,
+                        ];
+                    })->values(),
+                ],
+            ]);
+        })->whereNumber('id')->name('statistics');
     });
     
     // Relatórios
     Route::prefix('reports')->name('reports.')->group(function () {
         Route::get('/daily', [ReportsController::class, 'daily'])->name('daily');
+        Route::get('/daily/export', [ReportsController::class, 'dailyExport'])->name('daily.export');
         Route::get('/sales', [ReportsController::class, 'sales'])->name('sales');
         Route::get('/movements', [ReportsController::class, 'movements'])->name('movements');
         Route::get('/stock', [ReportsController::class, 'stock'])->name('stock');
@@ -120,6 +159,7 @@ Route::middleware(['auth'])->group(function () {
     // Módulo de Ingredientes
     Route::prefix('ingredients')->name('ingredients.')->group(function () {
         Route::resource('ingredients', IngredientController::class);
+        Route::patch('ingredients/{ingredient}/toggle-status', [IngredientController::class, 'toggleStatus'])->name('ingredients.toggle-status');
         Route::get('low-stock', [IngredientController::class, 'lowStock'])->name('ingredients.low-stock');
         Route::get('expiring-soon', [IngredientController::class, 'expiringSoon'])->name('ingredients.expiring-soon');
         Route::get('ingredients-options', [IngredientController::class, 'options'])->name('ingredients.options');
@@ -136,7 +176,13 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('stock')->name('stock.')->group(function () {
         Route::get('/', [StockController::class, 'index'])->name('index');
         Route::get('/movements', [StockController::class, 'movements'])->name('movements');
+        Route::get('/movements/create', function (\Illuminate\Http\Request $request) {
+            return redirect()->route('stock.movements', $request->query());
+        })->name('movements.create');
         Route::get('/adjustments', [StockController::class, 'adjustments'])->name('adjustments');
+        Route::get('/adjustments/create', function (\Illuminate\Http\Request $request) {
+            return redirect()->route('stock.adjustments', $request->query());
+        })->name('adjustments.create');
         Route::post('/add', [StockController::class, 'addStock'])->name('add');
         Route::post('/remove', [StockController::class, 'removeStock'])->name('remove');
         Route::post('/adjust', [StockController::class, 'adjustStock'])->name('adjust');

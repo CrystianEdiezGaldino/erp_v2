@@ -15,12 +15,13 @@
                     @endif
                 </h1>
                 <div class="btn-group">
-                    <a href="{{ route('categories.edit', $category) }}" class="btn btn-primary">
+                    <a href="{{ route('products.categories.edit', $category) }}" class="btn btn-primary">
                         <i class="bi bi-pencil me-1"></i>
                         Editar
                     </a>
-                    <form action="{{ route('categories.toggle-status', $category) }}" method="POST" class="d-inline">
+                    <form action="{{ route('products.categories.toggle-status', $category) }}" method="POST" class="d-inline">
                         @csrf
+                        @method('PATCH')
                         <button type="submit" 
                                 class="btn btn-{{ $category->active ? 'warning' : 'success' }}">
                             <i class="bi bi-{{ $category->active ? 'pause' : 'play' }} me-1"></i>
@@ -118,7 +119,7 @@
                                 <i class="bi bi-box me-2"></i>
                                 Produtos da Categoria
                             </h5>
-                            <a href="{{ route('products.create', ['category_id' => $category->id]) }}" 
+                            <a href="{{ route('products.products.create', ['category_id' => $category->id]) }}" 
                                class="btn btn-sm btn-primary">
                                 <i class="bi bi-plus-circle me-1"></i>
                                 Novo Produto
@@ -176,11 +177,11 @@
                                                     </td>
                                                     <td>
                                                         <div class="btn-group btn-group-sm">
-                                                            <a href="{{ route('products.show', $product) }}" 
+                                                            <a href="{{ route('products.products.show', $product) }}" 
                                                                class="btn btn-outline-info" title="Visualizar">
                                                                 <i class="bi bi-eye"></i>
                                                             </a>
-                                                            <a href="{{ route('products.edit', $product) }}" 
+                                                            <a href="{{ route('products.products.edit', $product) }}" 
                                                                class="btn btn-outline-primary" title="Editar">
                                                                 <i class="bi bi-pencil"></i>
                                                             </a>
@@ -206,7 +207,7 @@
                                     <i class="bi bi-box display-1 text-muted"></i>
                                     <h5 class="mt-3">Nenhum produto nesta categoria</h5>
                                     <p class="text-muted">Comece adicionando produtos a esta categoria.</p>
-                                    <a href="{{ route('products.create', ['category_id' => $category->id]) }}" 
+                                    <a href="{{ route('products.products.create', ['category_id' => $category->id]) }}" 
                                        class="btn btn-primary">
                                         <i class="bi bi-plus-circle me-1"></i>
                                         Adicionar Produto

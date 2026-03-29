@@ -13,16 +13,16 @@
                         {{ $product->name }}
                     </h5>
                     <div>
-                        <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-primary btn-sm">
+                        <a href="{{ route('products.products.edit', $product) }}" class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-pencil"></i> Editar
                         </a>
                         <button type="button" class="btn btn-outline-{{ $product->is_active ? 'warning' : 'success' }} btn-sm" 
-                                onclick="toggleStatus('{{ route('products.toggle-status', $product) }}')">
+                                onclick="toggleStatus('{{ route('products.products.toggle-status', $product) }}')">
                             <i class="bi bi-{{ $product->is_active ? 'pause' : 'play' }}"></i>
                             {{ $product->is_active ? 'Desativar' : 'Ativar' }}
                         </button>
                         <button type="button" class="btn btn-outline-{{ $product->is_available ? 'secondary' : 'info' }} btn-sm" 
-                                onclick="toggleAvailability('{{ route('products.toggle-availability', $product) }}')">
+                                onclick="toggleAvailability('{{ route('products.products.toggle-availability', $product) }}')">
                             <i class="bi bi-{{ $product->is_available ? 'eye-slash' : 'eye' }}"></i>
                             {{ $product->is_available ? 'Indisponível' : 'Disponível' }}
                         </button>
@@ -216,7 +216,7 @@
                             <div class="alert alert-info">
                                 <i class="bi bi-info-circle me-2"></i>
                                 Este produto não possui ingredientes cadastrados.
-                                <a href="{{ route('products.edit', $product) }}" class="alert-link">Clique aqui para adicionar ingredientes</a>.
+                                <a href="{{ route('products.products.edit', $product) }}" class="alert-link">Clique aqui para adicionar ingredientes</a>.
                             </div>
                         @endif
                     </div>
@@ -318,7 +318,7 @@
                              alt="Sem imagem" 
                              class="img-fluid rounded mb-3">
                         <p class="text-muted">Nenhuma imagem cadastrada</p>
-                        <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-primary btn-sm">
+                        <a href="{{ route('products.products.edit', $product) }}" class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-plus"></i> Adicionar Imagem
                         </a>
                     @endif
@@ -335,7 +335,7 @@
                 </div>
                 <div class="card-body">
                     <div class="d-grid gap-2">
-                        <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-primary">
+                        <a href="{{ route('products.products.edit', $product) }}" class="btn btn-outline-primary">
                             <i class="bi bi-pencil"></i> Editar Produto
                         </a>
                         <button type="button" class="btn btn-outline-info" onclick="duplicateProduct()">
@@ -439,7 +439,7 @@ function toggleAvailability(url) {
 
 function calculateCost() {
     if (confirm('Tem certeza que deseja recalcular o custo deste produto?')) {
-        fetch('{{ route("products.calculate-cost", $product) }}', {
+        fetch('{{ route("products.products.calculate-cost", $product) }}', {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -473,7 +473,7 @@ function deleteProduct() {
     if (confirm('Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita.')) {
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = '{{ route("products.destroy", $product) }}';
+        form.action = '{{ route("products.products.destroy", $product) }}';
         
         const csrfToken = document.createElement('input');
         csrfToken.type = 'hidden';

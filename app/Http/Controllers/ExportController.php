@@ -152,42 +152,39 @@ class ExportController extends Controller
     public function stockReport(Request $request)
     {
         $format = $request->get('format', 'pdf');
-        
-        $query = Ingredient::with('category');
-        
-        if ($request->filled('category')) {
-            $query->where('category_id', $request->category);
+
+        $query = Ingredient::with('supplier')
+            ->withMax('stockMovements', 'created_at');
+
+        if ($request->filled('supplier')) {
+            $query->where('supplier_id', $request->supplier);
         }
-        
+
         if ($request->filled('status')) {
             switch ($request->status) {
                 case 'low':
-                    $query->whereRaw('stock_quantity <= minimum_stock AND stock_quantity > 0');
+                    $query->whereRaw('current_stock <= minimum_stock AND current_stock > 0');
                     break;
                 case 'out':
-                    $query->where('stock_quantity', '<=', 0);
+                    $query->where('current_stock', '<=', 0);
                     break;
                 case 'normal':
-                    $query->whereRaw('stock_quantity > minimum_stock');
+                    $query->whereRaw('current_stock > minimum_stock');
                     break;
             }
         }
-        
+
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->where('name', 'like', '%'.$request->search.'%');
         }
-        
+
         $ingredients = $query->orderBy('name')->get();
-        
+
         $stats = [
             'total_items' => $ingredients->count(),
-            'total_value' => $ingredients->sum(function($ingredient) {
-                return $ingredient->stock_quantity * $ingredient->cost_price;
-            }),
-            'low_stock' => $ingredients->where('stock_quantity', '<=', function($ingredient) {
-                return $ingredient->minimum_stock;
-            })->where('stock_quantity', '>', 0)->count(),
-            'out_of_stock' => $ingredients->where('stock_quantity', '<=', 0)->count(),
+            'total_value' => $ingredients->sum(fn ($ingredient) => (float) $ingredient->current_stock * (float) $ingredient->cost_per_unit),
+            'low_stock' => $ingredients->filter(fn ($i) => $i->current_stock > 0 && $i->current_stock <= $i->minimum_stock)->count(),
+            'out_of_stock' => $ingredients->where('current_stock', '<=', 0)->count(),
         ];
         
         if ($format === 'excel') {

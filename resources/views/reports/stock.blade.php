@@ -80,12 +80,12 @@
         <div class="card-body">
             <form method="GET" action="{{ route('reports.stock') }}" class="row g-3">
                 <div class="col-md-3">
-                    <label for="category" class="form-label">Categoria</label>
-                    <select class="form-select" id="category" name="category">
-                        <option value="">Todas as categorias</option>
-                        @foreach($categories as $category)
-                            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
-                                {{ $category->name }}
+                    <label for="supplier" class="form-label">Fornecedor</label>
+                    <select class="form-select" id="supplier" name="supplier">
+                        <option value="">Todos os fornecedores</option>
+                        @foreach($suppliers as $supplier)
+                            <option value="{{ $supplier->id }}" {{ request('supplier') == $supplier->id ? 'selected' : '' }}>
+                                {{ $supplier->name }}
                             </option>
                         @endforeach
                     </select>
@@ -128,7 +128,7 @@
                         <thead>
                             <tr>
                                 <th>Ingrediente</th>
-                                <th>Categoria</th>
+                                <th>Fornecedor</th>
                                 <th>Estoque Atual</th>
                                 <th>Estoque Mínimo</th>
                                 <th>Unidade</th>
@@ -148,25 +148,25 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if($ingredient->category)
-                                            <span class="badge bg-secondary">{{ $ingredient->category->name }}</span>
+                                        @if($ingredient->supplier)
+                                            <span class="badge bg-secondary">{{ $ingredient->supplier->name }}</span>
                                         @else
                                             <span class="text-muted">-</span>
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="fw-bold {{ $ingredient->stock_quantity <= 0 ? 'text-danger' : ($ingredient->stock_quantity <= $ingredient->minimum_stock ? 'text-warning' : 'text-success') }}">
-                                            {{ number_format($ingredient->stock_quantity, 2, ',', '.') }}
+                                        <span class="fw-bold {{ $ingredient->current_stock <= 0 ? 'text-danger' : ($ingredient->current_stock <= $ingredient->minimum_stock ? 'text-warning' : 'text-success') }}">
+                                            {{ number_format($ingredient->current_stock, 2, ',', '.') }}
                                         </span>
                                     </td>
                                     <td>{{ number_format($ingredient->minimum_stock, 2, ',', '.') }}</td>
                                     <td>{{ $ingredient->unit }}</td>
                                     <td>
-                                        @if($ingredient->stock_quantity <= 0)
+                                        @if($ingredient->current_stock <= 0)
                                             <span class="badge bg-danger">
                                                 <i class="bi bi-x-circle"></i> Sem Estoque
                                             </span>
-                                        @elseif($ingredient->stock_quantity <= $ingredient->minimum_stock)
+                                        @elseif($ingredient->current_stock <= $ingredient->minimum_stock)
                                             <span class="badge bg-warning">
                                                 <i class="bi bi-exclamation-triangle"></i> Estoque Baixo
                                             </span>
@@ -176,13 +176,13 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td>R$ {{ number_format($ingredient->cost_price, 2, ',', '.') }}</td>
+                                    <td>R$ {{ number_format($ingredient->cost_per_unit, 2, ',', '.') }}</td>
                                     <td>
-                                        <strong>R$ {{ number_format($ingredient->stock_quantity * $ingredient->cost_price, 2, ',', '.') }}</strong>
+                                        <strong>R$ {{ number_format($ingredient->current_stock * $ingredient->cost_per_unit, 2, ',', '.') }}</strong>
                                     </td>
                                     <td>
-                                        @if($ingredient->last_movement_date)
-                                            {{ \Carbon\Carbon::parse($ingredient->last_movement_date)->format('d/m/Y H:i') }}
+                                        @if($ingredient->stock_movements_max_created_at)
+                                            {{ \Carbon\Carbon::parse($ingredient->stock_movements_max_created_at)->format('d/m/Y H:i') }}
                                         @else
                                             <span class="text-muted">-</span>
                                         @endif
@@ -223,7 +223,7 @@
         <div class="col-lg-6">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">Valor por Categoria</h5>
+                    <h5 class="mb-0">Valor por Fornecedor</h5>
                 </div>
                 <div class="card-body">
                     <canvas id="categoryValueChart" height="200"></canvas>
@@ -278,17 +278,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Gráfico de Valor por Categoria
+    // Gráfico de Valor por Fornecedor
     const categoryCtx = document.getElementById('categoryValueChart').getContext('2d');
-    const categoryData = @json($categoryStats ?? []);
+    const supplierData = @json($supplierStats ?? []);
     
     new Chart(categoryCtx, {
         type: 'bar',
         data: {
-            labels: categoryData.map(item => item.name),
+            labels: supplierData.map(item => item.name),
             datasets: [{
                 label: 'Valor (R$)',
-                data: categoryData.map(item => item.total_value),
+                data: supplierData.map(item => item.total_value),
                 backgroundColor: 'rgba(54, 162, 235, 0.6)',
                 borderColor: 'rgba(54, 162, 235, 1)',
                 borderWidth: 1
@@ -325,13 +325,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function exportStockReport(format) {
     const params = new URLSearchParams({
-        category: document.getElementById('category').value,
+        supplier: document.getElementById('supplier').value,
         status: document.getElementById('status').value,
         search: document.getElementById('search').value,
         format: format
     });
     
-    window.open(`{{ route('reports.stock') }}/export?${params.toString()}`, '_blank');
+    window.open(`{{ route('exports.stock') }}?${params.toString()}`, '_blank');
 }
 </script>
 @endpush

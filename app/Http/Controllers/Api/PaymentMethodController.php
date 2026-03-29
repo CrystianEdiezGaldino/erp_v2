@@ -23,6 +23,10 @@ class PaymentMethodController extends Controller
             $query->active();
         }
 
+        if ($request->filled('active')) {
+            $query->where('active', $request->boolean('active'));
+        }
+
         $paymentMethods = $query->ordered()->get()->map(function ($method) {
             return [
                 'id' => $method->id,

@@ -14,7 +14,7 @@
         </a>
     </div>
 
-    <form action="{{ route('ingredients.store') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('ingredients.ingredients.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="row">
             <!-- Formulário Principal -->

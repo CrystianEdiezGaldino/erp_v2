@@ -12,7 +12,7 @@
                     Editar Categoria
                 </h1>
                 <div class="btn-group">
-                    <a href="{{ route('categories.show', $category) }}" class="btn btn-outline-info">
+                    <a href="{{ route('products.categories.show', $category) }}" class="btn btn-outline-info">
                         <i class="bi bi-eye me-1"></i>
                         Visualizar
                     </a>
@@ -33,7 +33,7 @@
                             </h5>
                         </div>
                         <div class="card-body">
-                            <form action="{{ route('categories.update', $category) }}" method="POST">
+                            <form action="{{ route('products.categories.update', $category) }}" method="POST">
                                 @csrf
                                 @method('PUT')
                                 

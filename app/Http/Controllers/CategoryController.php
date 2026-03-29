@@ -163,14 +163,19 @@ class CategoryController extends Controller
     /**
      * Toggle category status
      */
-    public function toggleStatus(Category $category): JsonResponse
+    public function toggleStatus(Category $category): JsonResponse|RedirectResponse
     {
-        $category->update(['active' => !$category->active]);
+        $category->update(['active' => ! $category->active]);
 
-        return response()->json([
-            'message' => 'Status da categoria alterado com sucesso!',
-            'active' => $category->active
-        ]);
+        if (request()->expectsJson() || request()->wantsJson()) {
+            return response()->json([
+                'message' => 'Status da categoria alterado com sucesso!',
+                'active' => $category->active,
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Status da categoria alterado com sucesso!');
     }
 
     /**

@@ -118,7 +118,7 @@
             <tr>
                 <th>ID</th>
                 <th>Ingrediente</th>
-                <th>Categoria</th>
+                <th>Fornecedor</th>
                 <th class="text-center">Estoque Atual</th>
                 <th class="text-center">Estoque Mínimo</th>
                 <th class="text-right">Valor Unitário</th>
@@ -132,23 +132,23 @@
                     $status = 'Normal';
                     $statusClass = 'status-normal';
                     
-                    if ($ingredient->stock_quantity <= 0) {
+                    if ($ingredient->current_stock <= 0) {
                         $status = 'Sem Estoque';
                         $statusClass = 'status-out';
-                    } elseif ($ingredient->stock_quantity <= $ingredient->minimum_stock) {
+                    } elseif ($ingredient->current_stock <= $ingredient->minimum_stock) {
                         $status = 'Estoque Baixo';
                         $statusClass = 'status-low';
                     }
                     
-                    $totalValue = $ingredient->stock_quantity * $ingredient->cost_price;
+                    $totalValue = $ingredient->current_stock * $ingredient->cost_per_unit;
                 @endphp
                 <tr>
                     <td>{{ $ingredient->id }}</td>
                     <td>{{ $ingredient->name }}</td>
-                    <td>{{ $ingredient->category->name ?? 'N/A' }}</td>
-                    <td class="text-center">{{ $ingredient->stock_quantity }}</td>
+                    <td>{{ $ingredient->supplier->name ?? 'N/A' }}</td>
+                    <td class="text-center">{{ $ingredient->current_stock }}</td>
                     <td class="text-center">{{ $ingredient->minimum_stock }}</td>
-                    <td class="text-right">R$ {{ number_format($ingredient->cost_price, 2, ',', '.') }}</td>
+                    <td class="text-right">R$ {{ number_format($ingredient->cost_per_unit, 2, ',', '.') }}</td>
                     <td class="text-right">R$ {{ number_format($totalValue, 2, ',', '.') }}</td>
                     <td class="text-center {{ $statusClass }}">{{ $status }}</td>
                 </tr>

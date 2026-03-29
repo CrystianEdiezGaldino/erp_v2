@@ -186,8 +186,9 @@ class SupplierController extends Controller
         $supplier->update(['active' => !$supplier->active]);
 
         return response()->json([
+            'success' => true,
             'message' => 'Status do fornecedor alterado com sucesso!',
-            'active' => $supplier->active
+            'active' => $supplier->active,
         ]);
     }
 

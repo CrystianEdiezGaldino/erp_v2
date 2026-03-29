@@ -235,27 +235,37 @@ class ProductController extends Controller
     /**
      * Toggle product status
      */
-    public function toggleStatus(Product $product): JsonResponse
+    public function toggleStatus(Product $product): JsonResponse|RedirectResponse
     {
-        $product->update(['active' => !$product->active]);
+        $product->update(['active' => ! $product->active]);
 
-        return response()->json([
-            'message' => 'Status do produto alterado com sucesso!',
-            'active' => $product->active
-        ]);
+        if (request()->expectsJson() || request()->wantsJson()) {
+            return response()->json([
+                'message' => 'Status do produto alterado com sucesso!',
+                'active' => $product->active,
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Status do produto alterado com sucesso!');
     }
 
     /**
      * Toggle product availability
      */
-    public function toggleAvailability(Product $product): JsonResponse
+    public function toggleAvailability(Product $product): JsonResponse|RedirectResponse
     {
-        $product->update(['available' => !$product->available]);
+        $product->update(['available' => ! $product->available]);
 
-        return response()->json([
-            'message' => 'Disponibilidade do produto alterada com sucesso!',
-            'available' => $product->available
-        ]);
+        if (request()->expectsJson() || request()->wantsJson()) {
+            return response()->json([
+                'message' => 'Disponibilidade do produto alterada com sucesso!',
+                'available' => $product->available,
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Disponibilidade do produto alterada com sucesso!');
     }
 
     /**

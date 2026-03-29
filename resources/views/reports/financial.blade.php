@@ -350,7 +350,7 @@ function exportFinancialReport(format) {
         format: format
     });
     
-    window.open(`{{ route('reports.financial') }}/export?${params.toString()}`, '_blank');
+    window.open(`{{ route('exports.financial') }}?${params.toString()}`, '_blank');
 }
 </script>
 @endpush

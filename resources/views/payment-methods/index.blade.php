@@ -106,6 +106,7 @@
             <form id="paymentMethodForm">
                 <div class="modal-body">
                     <input type="hidden" id="methodId">
+                    <input type="hidden" id="methodInternalName" value="">
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
@@ -290,6 +291,33 @@
 let paymentMethods = [];
 let sortable = null;
 
+/** Mapeia nome interno da API (ex.: money) para o "tipo" usado na UI */
+function inferTypeFromInternalName(name) {
+    const map = {
+        money: 'cash',
+        debit_card: 'debit_card',
+        credit_card: 'credit_card',
+        pix: 'pix',
+        bank_transfer: 'bank_transfer',
+        check: 'check',
+        voucher: 'voucher',
+    };
+    return map[name] || 'other';
+}
+
+/** Normaliza registro da API para o formato esperado pela tabela/modal */
+function normalizePaymentMethod(m) {
+    const type = inferTypeFromInternalName(m.name);
+    return {
+        ...m,
+        internal_name: m.name,
+        label: m.display_name || m.name,
+        type,
+        is_active: !!m.active,
+        days_to_receive: 0,
+    };
+}
+
 // Inicializar página
 document.addEventListener('DOMContentLoaded', function() {
     loadPaymentMethods();
@@ -313,13 +341,19 @@ async function loadPaymentMethods() {
             params.append('active', status);
         }
         
-        const response = await axios.get(`/payment-methods?${params.toString()}`);
-        paymentMethods = response.data.data;
+        const response = await axios.get(`/payment-methods?${params.toString()}`, {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        const body = response.data;
+        const raw = Array.isArray(body?.data) ? body.data : [];
+        paymentMethods = raw.map(normalizePaymentMethod);
         
         displayPaymentMethods();
         
     } catch (error) {
         console.error('Erro ao carregar formas de pagamento:', error);
+        paymentMethods = [];
+        displayPaymentMethods();
         showAlert('Erro ao carregar formas de pagamento', 'danger');
     }
 }
@@ -328,7 +362,7 @@ async function loadPaymentMethods() {
 function displayPaymentMethods() {
     const tbody = document.getElementById('paymentMethodsTable');
     
-    if (paymentMethods.length === 0) {
+    if (!Array.isArray(paymentMethods) || paymentMethods.length === 0) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="9" class="text-center py-4 text-muted">
@@ -350,7 +384,7 @@ function displayPaymentMethods() {
                 <div class="d-flex align-items-center">
                     <i class="bi ${getPaymentIcon(method.type)} me-2 text-primary"></i>
                     <div>
-                        <div class="fw-bold">${method.name}</div>
+                        <div class="fw-bold">${method.label}</div>
                         ${method.description ? `<small class="text-muted">${method.description}</small>` : ''}
                     </div>
                 </div>
@@ -406,7 +440,8 @@ function searchPaymentMethods() {
     }
     
     const filtered = paymentMethods.filter(method => 
-        method.name.toLowerCase().includes(search) ||
+        (method.label || '').toLowerCase().includes(search) ||
+        (method.internal_name || '').toLowerCase().includes(search) ||
         method.description?.toLowerCase().includes(search)
     );
     
@@ -430,12 +465,13 @@ function editPaymentMethod(id) {
     
     // Preencher formulário
     document.getElementById('methodId').value = method.id;
-    document.getElementById('methodName').value = method.name;
+    document.getElementById('methodInternalName').value = method.internal_name || '';
+    document.getElementById('methodName').value = method.display_name || method.label || '';
     document.getElementById('methodType').value = method.type;
     document.getElementById('methodFeePercentage').value = method.fee_percentage || 0;
     document.getElementById('methodDaysToReceive').value = method.days_to_receive || 0;
     document.getElementById('methodSortOrder').value = method.sort_order || 1;
-    document.getElementById('methodIsActive').checked = method.is_active;
+    document.getElementById('methodIsActive').checked = method.is_active ?? method.active;
     document.getElementById('methodRequiresAuth').checked = method.requires_authorization || false;
     document.getElementById('methodDescription').value = method.description || '';
     
@@ -456,22 +492,23 @@ function editPaymentMethod(id) {
 async function savePaymentMethod(e) {
     e.preventDefault();
     
-    const formData = {
-        name: document.getElementById('methodName').value,
-        type: document.getElementById('methodType').value,
-        fee_percentage: parseFloat(document.getElementById('methodFeePercentage').value) || 0,
-        days_to_receive: parseInt(document.getElementById('methodDaysToReceive').value) || 0,
-        sort_order: parseInt(document.getElementById('methodSortOrder').value) || 1,
-        is_active: document.getElementById('methodIsActive').checked,
-        requires_authorization: document.getElementById('methodRequiresAuth').checked,
-        description: document.getElementById('methodDescription').value,
-        min_amount: parseFloat(document.getElementById('methodMinAmount').value) || null,
-        max_amount: parseFloat(document.getElementById('methodMaxAmount').value) || null,
-        allows_change: document.getElementById('methodAllowsChange').checked,
-        requires_document: document.getElementById('methodRequiresDocument').checked
-    };
-    
+    const type = document.getElementById('methodType').value;
+    const displayName = document.getElementById('methodName').value.trim();
     const methodId = document.getElementById('methodId').value;
+    const internalExisting = document.getElementById('methodInternalName').value.trim();
+    const internalName = methodId ? internalExisting : `${type}_${Date.now()}`;
+
+    const formData = {
+        name: internalName,
+        display_name: displayName,
+        description: document.getElementById('methodDescription').value || null,
+        requires_change: document.getElementById('methodAllowsChange').checked,
+        requires_authorization: document.getElementById('methodRequiresAuth').checked,
+        fee_percentage: parseFloat(document.getElementById('methodFeePercentage').value) || 0,
+        fee_fixed: 0,
+        active: document.getElementById('methodIsActive').checked,
+        sort_order: parseInt(document.getElementById('methodSortOrder').value) || 1,
+    };
     
     try {
         if (methodId) {
@@ -502,7 +539,7 @@ async function savePaymentMethod(e) {
 // Alternar status ativo/inativo
 async function toggleActive(id) {
     try {
-        await axios.patch(`/payment-methods/${id}/toggle-active`);
+        await axios.post(`/payment-methods/${id}/toggle-active`);
         showAlert('Status alterado com sucesso!', 'success');
         loadPaymentMethods();
     } catch (error) {
@@ -516,7 +553,7 @@ async function deletePaymentMethod(id) {
     const method = paymentMethods.find(m => m.id === id);
     if (!method) return;
     
-    if (!confirm(`Tem certeza que deseja excluir a forma de pagamento "${method.name}"?`)) {
+    if (!confirm(`Tem certeza que deseja excluir a forma de pagamento "${method.label}"?`)) {
         return;
     }
     
@@ -542,7 +579,10 @@ async function showStatistics(id) {
     
     try {
         const response = await axios.get(`/payment-methods/${id}/statistics`);
-        const stats = response.data.data;
+        const stats = response.data?.data;
+        if (!stats) {
+            throw new Error('Resposta inválida');
+        }
         
         const content = document.getElementById('statisticsContent');
         content.innerHTML = `
@@ -595,7 +635,7 @@ async function showStatistics(id) {
                         </tr>
                     </thead>
                     <tbody>
-                        ${stats.recent_transactions.map(transaction => `
+                        ${(stats.recent_transactions || []).map(transaction => `
                             <tr>
                                 <td>${formatDateTime(transaction.created_at)}</td>
                                 <td>${transaction.sale_number}</td>
@@ -636,7 +676,7 @@ function reorderMethods() {
         item.innerHTML = `
             <i class="bi bi-grip-vertical me-3 text-muted"></i>
             <i class="bi ${getPaymentIcon(method.type)} me-2 text-primary"></i>
-            <span>${method.name}</span>
+            <span>${method.label}</span>
             <span class="badge bg-secondary ms-auto">${method.sort_order}</span>
         `;
         list.appendChild(item);
@@ -665,7 +705,9 @@ async function saveOrder() {
     }));
     
     try {
-        await axios.post('/payment-methods/reorder', { order });
+        await axios.post('/payment-methods/reorder', {
+            payment_methods: order.map(o => ({ id: o.id, sort_order: o.sort_order })),
+        });
         showAlert('Ordem atualizada com sucesso!', 'success');
         
         bootstrap.Modal.getInstance(document.getElementById('reorderModal')).hide();
@@ -681,6 +723,7 @@ async function saveOrder() {
 function clearForm() {
     document.getElementById('paymentMethodForm').reset();
     document.getElementById('methodId').value = '';
+    document.getElementById('methodInternalName').value = '';
     document.getElementById('modalTitle').textContent = 'Nova Forma de Pagamento';
     
     // Limpar erros de validação
@@ -697,6 +740,7 @@ function displayValidationErrors(errors) {
     // Mapear campos
     const fieldMap = {
         name: 'methodName',
+        display_name: 'methodName',
         type: 'methodType',
         fee_percentage: 'methodFeePercentage',
         days_to_receive: 'methodDaysToReceive',

@@ -11,7 +11,7 @@
                     <i class="bi bi-box me-2"></i>
                     Produtos
                 </h1>
-                <a href="{{ route('products.create') }}" class="btn btn-primary">
+                <a href="{{ route('products.products.create') }}" class="btn btn-primary">
                     <i class="bi bi-plus-circle me-1"></i>
                     Novo Produto
                 </a>
@@ -162,26 +162,28 @@
 
                                                 <!-- Ações -->
                                                 <div class="btn-group w-100" role="group">
-                                                    <a href="{{ route('products.show', $product) }}" 
+                                                    <a href="{{ route('products.products.show', $product) }}" 
                                                        class="btn btn-outline-info btn-sm" title="Visualizar">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
-                                                    <a href="{{ route('products.edit', $product) }}" 
+                                                    <a href="{{ route('products.products.edit', $product) }}" 
                                                        class="btn btn-outline-primary btn-sm" title="Editar">
                                                         <i class="bi bi-pencil"></i>
                                                     </a>
-                                                    <form action="{{ route('products.toggle-status', $product) }}" 
+                                                    <form action="{{ route('products.products.toggle-status', $product) }}" 
                                                           method="POST" class="d-inline">
                                                         @csrf
+                                                        @method('PATCH')
                                                         <button type="submit" 
                                                                 class="btn btn-outline-{{ $product->active ? 'warning' : 'success' }} btn-sm" 
                                                                 title="{{ $product->active ? 'Desativar' : 'Ativar' }}">
                                                             <i class="bi bi-{{ $product->active ? 'pause' : 'play' }}"></i>
                                                         </button>
                                                     </form>
-                                                    <form action="{{ route('products.toggle-availability', $product) }}" 
+                                                    <form action="{{ route('products.products.toggle-availability', $product) }}" 
                                                           method="POST" class="d-inline">
                                                         @csrf
+                                                        @method('PATCH')
                                                         <button type="submit" 
                                                                 class="btn btn-outline-{{ $product->available ? 'secondary' : 'info' }} btn-sm" 
                                                                 title="{{ $product->available ? 'Marcar Indisponível' : 'Marcar Disponível' }}">
@@ -209,7 +211,7 @@
                             <i class="bi bi-box display-1 text-muted"></i>
                             <h4 class="mt-3">Nenhum produto encontrado</h4>
                             <p class="text-muted">Comece criando seu primeiro produto.</p>
-                            <a href="{{ route('products.create') }}" class="btn btn-primary">
+                            <a href="{{ route('products.products.create') }}" class="btn btn-primary">
                                 <i class="bi bi-plus-circle me-1"></i>
                                 Criar Produto
                             </a>

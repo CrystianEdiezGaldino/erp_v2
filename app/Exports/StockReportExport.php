@@ -32,7 +32,7 @@ class StockReportExport implements FromCollection, WithHeadings, WithMapping, Wi
         return [
             'ID',
             'Ingrediente',
-            'Categoria',
+            'Fornecedor',
             'Estoque Atual',
             'Estoque Mínimo',
             'Unidade',
@@ -55,14 +55,16 @@ class StockReportExport implements FromCollection, WithHeadings, WithMapping, Wi
         return [
             $ingredient->id,
             $ingredient->name,
-            $ingredient->category->name ?? 'N/A',
+            $ingredient->supplier->name ?? 'N/A',
             $ingredient->current_stock,
             $ingredient->minimum_stock,
             $ingredient->unit ?? 'UN',
-            'R$ ' . number_format($ingredient->unit_price ?? 0, 2, ',', '.'),
-            'R$ ' . number_format(($ingredient->current_stock * ($ingredient->unit_price ?? 0)), 2, ',', '.'),
+            'R$ '.number_format((float) ($ingredient->cost_per_unit ?? 0), 2, ',', '.'),
+            'R$ '.number_format((float) $ingredient->current_stock * (float) ($ingredient->cost_per_unit ?? 0), 2, ',', '.'),
             $status,
-            $ingredient->last_movement ? $ingredient->last_movement->format('d/m/Y H:i') : 'N/A'
+            $ingredient->stock_movements_max_created_at
+                ? \Carbon\Carbon::parse($ingredient->stock_movements_max_created_at)->format('d/m/Y H:i')
+                : 'N/A',
         ];
     }
 

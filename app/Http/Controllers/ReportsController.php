@@ -7,16 +7,81 @@ use Illuminate\View\View;
 use Illuminate\Http\JsonResponse;
 use App\Models\Sale;
 use App\Models\Ingredient;
+use App\Models\Supplier;
 use App\Models\StockMovement;
 use App\Models\CashOpening;
+use App\Models\CashMovement;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\Product;
+use App\Exports\DailyReportExport;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReportsController extends Controller
 {
+    /**
+     * Relatório diário (HTML) e dados JSON para o painel interativo.
+     */
+    public function daily(Request $request): View|JsonResponse
+    {
+        if (! $request->filled('start_date') || ! $request->filled('end_date')) {
+            return view('reports.daily');
+        }
+
+        if (! $request->ajax() && ! $request->expectsJson()) {
+            return view('reports.daily');
+        }
+
+        $cashRegisterId = $request->get('cash_register_id');
+
+        $data = $this->buildDailyReportData(
+            $request->get('start_date'),
+            $request->get('end_date'),
+            $cashRegisterId !== null && $cashRegisterId !== '' ? (int) $cashRegisterId : null
+        );
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+        ]);
+    }
+
+    /**
+     * Exportação PDF/Excel do relatório diário.
+     */
+    public function dailyExport(Request $request)
+    {
+        $startDate = $request->get('start_date', Carbon::now()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->format('Y-m-d'));
+        $cashRegisterId = $request->get('cash_register_id');
+        $format = $request->get('format', 'pdf');
+
+        $data = $this->buildDailyReportData(
+            $startDate,
+            $endDate,
+            $cashRegisterId !== null && $cashRegisterId !== '' ? (int) $cashRegisterId : null
+        );
+
+        $periodLabel = Carbon::parse($startDate)->format('d/m/Y').' — '.Carbon::parse($endDate)->format('d/m/Y');
+
+        if ($format === 'excel') {
+            return Excel::download(
+                new DailyReportExport($data, $periodLabel),
+                'relatorio-diario-'.date('Y-m-d').'.xlsx'
+            );
+        }
+
+        $pdf = Pdf::loadView('exports.daily-pdf', [
+            'data' => $data,
+            'periodLabel' => $periodLabel,
+        ]);
+
+        return $pdf->download('relatorio-diario-'.date('Y-m-d').'.pdf');
+    }
+
     /**
      * Display sales reports.
      */
@@ -185,62 +250,65 @@ class ReportsController extends Controller
      */
     public function stock(Request $request): View|JsonResponse
     {
-        $query = Ingredient::with('category');
-        
-        // Aplicar filtros
-        if ($request->filled('category')) {
-            $query->where('category_id', $request->category);
+        $query = Ingredient::with('supplier')
+            ->withMax('stockMovements', 'created_at');
+
+        if ($request->filled('supplier')) {
+            $query->where('supplier_id', $request->supplier);
         }
-        
+
         if ($request->filled('status')) {
             switch ($request->status) {
                 case 'low':
-                    $query->whereRaw('stock_quantity <= minimum_stock AND stock_quantity > 0');
+                    $query->whereRaw('current_stock <= minimum_stock AND current_stock > 0');
                     break;
                 case 'out':
-                    $query->where('stock_quantity', '<=', 0);
+                    $query->where('current_stock', '<=', 0);
                     break;
                 case 'normal':
-                    $query->whereRaw('stock_quantity > minimum_stock');
+                    $query->whereRaw('current_stock > minimum_stock');
                     break;
             }
         }
-        
+
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->where('name', 'like', '%'.$request->search.'%');
         }
-        
+
         $ingredients = $query->orderBy('name')->paginate(20);
-        
-        // Estatísticas
+
         $stats = [
             'total_items' => Ingredient::count(),
-            'total_value' => Ingredient::sum(DB::raw('stock_quantity * cost_price')),
-            'low_stock' => Ingredient::whereRaw('stock_quantity <= minimum_stock AND stock_quantity > 0')->count(),
-            'out_of_stock' => Ingredient::where('stock_quantity', '<=', 0)->count(),
+            'total_value' => (float) Ingredient::sum(DB::raw('current_stock * cost_per_unit')),
+            'low_stock' => Ingredient::whereRaw('current_stock <= minimum_stock AND current_stock > 0')->count(),
+            'out_of_stock' => Ingredient::where('current_stock', '<=', 0)->count(),
         ];
-        
-        // Estatísticas por categoria
-        $categoryStats = \App\Models\Category::select('categories.name')
-            ->selectRaw('SUM(ingredients.stock_quantity * ingredients.cost_price) as total_value')
-            ->selectRaw('COUNT(ingredients.id) as total_items')
-            ->leftJoin('ingredients', 'categories.id', '=', 'ingredients.category_id')
-            ->groupBy('categories.id', 'categories.name')
-            ->having('total_items', '>', 0)
-            ->orderBy('total_value', 'desc')
-            ->get();
-        
-        $categories = \App\Models\Category::orderBy('name')->get();
-        
+
+        $supplierStats = DB::table('ingredients')
+            ->leftJoin('suppliers', 'ingredients.supplier_id', '=', 'suppliers.id')
+            ->selectRaw('ingredients.supplier_id')
+            ->selectRaw('MAX(COALESCE(suppliers.name, ?)) as name', ['Sem fornecedor'])
+            ->selectRaw('SUM(ingredients.current_stock * ingredients.cost_per_unit) as total_value')
+            ->groupBy('ingredients.supplier_id')
+            ->orderByDesc('total_value')
+            ->get()
+            ->map(function ($row) {
+                $row->total_value = (float) $row->total_value;
+
+                return $row;
+            });
+
+        $suppliers = Supplier::orderBy('name')->get();
+
         if ($request->expectsJson()) {
             return response()->json([
                 'ingredients' => $ingredients,
                 'stats' => $stats,
-                'categoryStats' => $categoryStats
+                'supplierStats' => $supplierStats,
             ]);
         }
-        
-        return view('reports.stock', compact('ingredients', 'stats', 'categories', 'categoryStats'));
+
+        return view('reports.stock', compact('ingredients', 'stats', 'suppliers', 'supplierStats'));
     }
 
     // Helper methods for advanced analytics
@@ -318,12 +386,22 @@ class ReportsController extends Controller
 
     private function calculateCostOfGoodsSold($startDate, $endDate)
     {
-        return DB::table('sale_items')
+        // sale_items não tem product_id: usa snapshot product_code/product_name (igual ao PDV)
+        return (float) DB::table('sale_items')
             ->join('sales', 'sale_items.sale_id', '=', 'sales.id')
-            ->join('products', 'sale_items.product_id', '=', 'products.id')
+            ->leftJoin('products', function ($join) {
+                $join->whereRaw('(
+                    (products.sku = sale_items.product_code
+                        AND sale_items.product_code IS NOT NULL
+                        AND sale_items.product_code != \'\')
+                    OR
+                    ((sale_items.product_code IS NULL OR sale_items.product_code = \'\')
+                        AND products.name = sale_items.product_name)
+                )');
+            })
             ->whereBetween('sales.sale_date', [$startDate, $endDate])
             ->where('sales.status', 'completed')
-            ->sum(DB::raw('sale_items.quantity * products.cost_price'));
+            ->sum(DB::raw('sale_items.quantity * COALESCE(products.cost_price, 0)'));
     }
 
     private function getCashMovements($startDate, $endDate)
@@ -490,6 +568,115 @@ class ReportsController extends Controller
             'revenue_growth' => $previousRevenue > 0 ? (($currentRevenue - $previousRevenue) / $previousRevenue) * 100 : 0,
             'current_revenue' => $currentRevenue,
             'previous_revenue' => $previousRevenue
+        ];
+    }
+
+    /**
+     * Monta o payload do relatório diário (JSON e exportações).
+     */
+    private function buildDailyReportData(string $startDate, string $endDate, ?int $cashRegisterId): array
+    {
+        $from = Carbon::parse($startDate)->startOfDay();
+        $to = Carbon::parse($endDate)->endOfDay();
+
+        $salesQuery = Sale::with(['user', 'saleItems', 'payments.paymentMethod'])
+            ->whereBetween('sale_date', [$from, $to])
+            ->where('status', 'completed');
+
+        if ($cashRegisterId) {
+            $salesQuery->whereHas('cashOpening', function ($q) use ($cashRegisterId) {
+                $q->where('cash_register_id', $cashRegisterId);
+            });
+        }
+
+        $sales = $salesQuery->orderBy('sale_date', 'desc')->get();
+
+        $paymentBuckets = [];
+        foreach ($sales as $sale) {
+            foreach ($sale->payments as $payment) {
+                $method = $payment->paymentMethod;
+                $label = $method ? ($method->display_name ?: $method->name) : '—';
+                if (! isset($paymentBuckets[$label])) {
+                    $paymentBuckets[$label] = ['name' => $label, 'count' => 0, 'amount' => 0.0];
+                }
+                $paymentBuckets[$label]['count']++;
+                $paymentBuckets[$label]['amount'] += (float) $payment->amount;
+            }
+        }
+
+        $payment_methods = array_values($paymentBuckets);
+        $total_amount = (float) $sales->sum('total_amount');
+        $total_sales = $sales->count();
+
+        $hourlyAmounts = array_fill(0, 24, 0.0);
+        foreach ($sales as $sale) {
+            $h = (int) $sale->sale_date->format('G');
+            $hourlyAmounts[$h] += (float) $sale->total_amount;
+        }
+
+        $hourly_sales = collect(range(0, 23))->map(function ($h) use ($hourlyAmounts) {
+            return [
+                'hour' => $h,
+                'amount' => round($hourlyAmounts[$h], 2),
+            ];
+        })->all();
+
+        $movementRows = CashMovement::query()
+            ->whereHas('cashOpening', function ($q) use ($from, $to, $cashRegisterId) {
+                $q->whereBetween('opened_at', [$from, $to]);
+                if ($cashRegisterId) {
+                    $q->where('cash_register_id', $cashRegisterId);
+                }
+            })
+            ->selectRaw('type, COUNT(*) as cnt, COALESCE(SUM(amount), 0) as total')
+            ->groupBy('type')
+            ->get()
+            ->keyBy('type');
+
+        $deposit = $movementRows->get('deposit');
+        $withdrawal = $movementRows->get('withdrawal');
+
+        $movements = [
+            'supplies' => [
+                'count' => (int) ($deposit->cnt ?? 0),
+                'amount' => (float) ($deposit->total ?? 0),
+            ],
+            'withdrawals' => [
+                'count' => (int) ($withdrawal->cnt ?? 0),
+                'amount' => (float) ($withdrawal->total ?? 0),
+            ],
+        ];
+
+        $salesPayload = $sales->map(function ($sale) {
+            return [
+                'sale_number' => $sale->sale_number,
+                'created_at' => $sale->sale_date->toIso8601String(),
+                'items_count' => (int) $sale->saleItems->sum('quantity'),
+                'subtotal_amount' => (float) $sale->subtotal,
+                'discount_amount' => (float) $sale->discount_amount,
+                'total_amount' => (float) $sale->total_amount,
+                'payments' => $sale->payments->map(function ($p) {
+                    $m = $p->paymentMethod;
+
+                    return [
+                        'method_name' => $m ? ($m->display_name ?: $m->name) : '—',
+                        'amount' => (float) $p->amount,
+                    ];
+                })->values()->all(),
+                'user' => $sale->user ? ['name' => $sale->user->name] : null,
+            ];
+        })->values()->all();
+
+        return [
+            'summary' => [
+                'total_amount' => round($total_amount, 2),
+                'total_sales' => $total_sales,
+                'payment_methods' => $payment_methods,
+            ],
+            'hourly_sales' => $hourly_sales,
+            'movements' => $movements,
+            'sales' => $salesPayload,
+            'comparative' => [],
         ];
     }
 }

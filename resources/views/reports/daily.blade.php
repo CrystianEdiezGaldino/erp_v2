@@ -353,7 +353,7 @@ function initializeDates() {
 // Carregar caixas
 async function loadCashRegisters() {
     try {
-        const response = await axios.get('/cash-registers');
+        const response = await axios.get('/cash');
         const registers = response.data.data;
         
         const select = document.getElementById('cashRegister');
@@ -683,7 +683,7 @@ function exportReport() {
         params.append('cash_register_id', document.getElementById('cashRegister').value);
     }
     
-    window.open(`/reports/daily/export?${params.toString()}`, '_blank');
+    window.open(`{{ route('reports.daily.export') }}?${params.toString()}`, '_blank');
 }
 
 // Exportar relatório em Excel
@@ -703,7 +703,7 @@ function exportExcel() {
         params.append('cash_register_id', document.getElementById('cashRegister').value);
     }
     
-    window.open(`/reports/daily/export?${params.toString()}`, '_blank');
+    window.open(`{{ route('reports.daily.export') }}?${params.toString()}`, '_blank');
 }
 
 // Mostrar/ocultar loading

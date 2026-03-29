@@ -276,7 +276,7 @@
                                 </td>
                                 <td>
                                     @if($ingredient->supplier)
-                                        <a href="{{ route('suppliers.show', $ingredient->supplier) }}" class="stock-supplier-link">
+                                        <a href="{{ route('suppliers.suppliers.show', $ingredient->supplier) }}" class="stock-supplier-link">
                                             {{ $ingredient->supplier->name }}
                                         </a>
                                     @else
@@ -329,7 +329,7 @@
                                 </td>
                                 <td>
                                     <div class="stock-action-group">
-                                        <a href="{{ route('ingredients.show', $ingredient) }}" 
+                                        <a href="{{ route('ingredients.ingredients.show', $ingredient) }}" 
                                            class="stock-action-btn stock-action-info" title="Visualizar">
                                             <i class="lucide-eye"></i>
                                         </a>
@@ -370,7 +370,7 @@
                     <i class="lucide-package-x"></i>
                     <h5>Nenhum ingrediente encontrado</h5>
                     <p>Não há ingredientes cadastrados ou que atendam aos filtros selecionados.</p>
-                    <a href="{{ route('ingredients.create') }}" class="stock-btn stock-btn-primary">
+                    <a href="{{ route('ingredients.ingredients.create') }}" class="stock-btn stock-btn-primary">
                         <i class="lucide-plus"></i> Cadastrar Primeiro Ingrediente
                     </a>
                 </div>

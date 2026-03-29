@@ -132,6 +132,22 @@ class IngredientController extends Controller
             ->with('success', 'Ingrediente atualizado com sucesso!');
     }
 
+    public function toggleStatus(Ingredient $ingredient): JsonResponse|RedirectResponse
+    {
+        $ingredient->update(['active' => ! $ingredient->active]);
+
+        if (request()->expectsJson() || request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Status do ingrediente alterado com sucesso!',
+                'active' => $ingredient->active,
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Status do ingrediente alterado com sucesso!');
+    }
+
     public function destroy(Ingredient $ingredient): RedirectResponse|JsonResponse
     {
         // Verificar se há composições de produtos associadas

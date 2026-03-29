@@ -82,6 +82,11 @@ class Ingredient extends Model
         return $this->current_stock <= $this->minimum_stock;
     }
 
+    public function getIsActiveAttribute(): bool
+    {
+        return (bool) $this->active;
+    }
+
     public function getIsExpiredAttribute()
     {
         return $this->perishable && $this->expiry_date && $this->expiry_date < now();

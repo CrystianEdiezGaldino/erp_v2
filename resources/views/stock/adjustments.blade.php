@@ -191,7 +191,7 @@
                                             </div>
                                         @endif
                                         <div>
-                                            <a href="{{ route('ingredients.show', $adjustment->ingredient) }}" class="text-decoration-none">
+                                            <a href="{{ route('ingredients.ingredients.show', $adjustment->ingredient) }}" class="text-decoration-none">
                                                 {{ $adjustment->ingredient->name }}
                                             </a>
                                             <br><small class="text-muted">{{ $adjustment->ingredient->unit }}</small>

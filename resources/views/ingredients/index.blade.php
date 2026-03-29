@@ -9,7 +9,7 @@
             <i class="bi bi-basket me-2"></i>
             Ingredientes
         </h4>
-        <a href="{{ route('ingredients.create') }}" class="btn btn-primary">
+        <a href="{{ route('ingredients.ingredients.create') }}" class="btn btn-primary">
             <i class="bi bi-plus"></i> Novo Ingrediente
         </a>
     </div>
@@ -169,24 +169,24 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group">
-                                            <a href="{{ route('ingredients.show', $ingredient) }}" 
+                                            <a href="{{ route('ingredients.ingredients.show', $ingredient) }}" 
                                                class="btn btn-outline-info" title="Visualizar">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            <a href="{{ route('ingredients.edit', $ingredient) }}" 
+                                            <a href="{{ route('ingredients.ingredients.edit', $ingredient) }}" 
                                                class="btn btn-outline-primary" title="Editar">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             <button type="button" 
                                                     class="btn btn-outline-{{ $ingredient->is_active ? 'warning' : 'success' }}" 
                                                     title="{{ $ingredient->is_active ? 'Desativar' : 'Ativar' }}"
-                                                    onclick="toggleStatus('{{ route('ingredients.toggle-status', $ingredient) }}')">
+                                                    onclick="toggleStatus('{{ route('ingredients.ingredients.toggle-status', $ingredient) }}')">
                                                 <i class="bi bi-{{ $ingredient->is_active ? 'pause' : 'play' }}"></i>
                                             </button>
                                             <button type="button" 
                                                     class="btn btn-outline-danger" 
                                                     title="Excluir"
-                                                    onclick="deleteIngredient('{{ route('ingredients.destroy', $ingredient) }}', '{{ $ingredient->name }}')">
+                                                    onclick="deleteIngredient('{{ route('ingredients.ingredients.destroy', $ingredient) }}', '{{ $ingredient->name }}')">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
@@ -210,7 +210,7 @@
                     <i class="bi bi-basket display-1 text-muted"></i>
                     <h5 class="mt-3 text-muted">Nenhum ingrediente encontrado</h5>
                     <p class="text-muted">Comece criando seu primeiro ingrediente.</p>
-                    <a href="{{ route('ingredients.create') }}" class="btn btn-primary">
+                    <a href="{{ route('ingredients.ingredients.create') }}" class="btn btn-primary">
                         <i class="bi bi-plus"></i> Criar Primeiro Ingrediente
                     </a>
                 </div>
@@ -223,9 +223,10 @@
 function toggleStatus(url) {
     if (confirm('Tem certeza que deseja alterar o status deste ingrediente?')) {
         fetch(url, {
-            method: 'POST',
+            method: 'PATCH',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json',
                 'Content-Type': 'application/json',
             },
         })

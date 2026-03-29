@@ -260,7 +260,7 @@
                     <div class="row g-3">
                         @can('create', App\Models\Sale::class)
                         <div class="col-lg-2 col-md-4 col-6">
-                            <a href="{{ route('sales.create') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                            <a href="{{ route('sales.index') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
                                 <i class="fas fa-plus-circle fs-2 mb-2"></i>
                                 <span>Nova Venda</span>
                             </a>

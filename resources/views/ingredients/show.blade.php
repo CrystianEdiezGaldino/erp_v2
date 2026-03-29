@@ -13,7 +13,7 @@
             </span>
         </h4>
         <div>
-            <a href="{{ route('ingredients.edit', $ingredient) }}" class="btn btn-primary me-2">
+            <a href="{{ route('ingredients.ingredients.edit', $ingredient) }}" class="btn btn-primary me-2">
                 <i class="bi bi-pencil"></i> Editar
             </a>
             <a href="{{ route('ingredients.ingredients.index') }}" class="btn btn-outline-secondary">
@@ -40,7 +40,7 @@
                             <h6 class="text-muted">Fornecedor</h6>
                             <p class="mb-3">
                                 @if($ingredient->supplier)
-                                    <a href="{{ route('suppliers.show', $ingredient->supplier) }}" class="text-decoration-none">
+                                    <a href="{{ route('suppliers.suppliers.show', $ingredient->supplier) }}" class="text-decoration-none">
                                         {{ $ingredient->supplier->name }}
                                     </a>
                                 @else
@@ -228,7 +228,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <a href="{{ route('products.show', $composition->product) }}" class="btn btn-sm btn-outline-primary">
+                                            <a href="{{ route('products.products.show', $composition->product) }}" class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-eye"></i>
                                             </a>
                                         </td>
@@ -251,7 +251,7 @@
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">Últimas Movimentações</h5>
-                    <a href="{{ route('stock.movements.index', ['ingredient_id' => $ingredient->id]) }}" class="btn btn-sm btn-outline-primary">
+                    <a href="{{ route('stock.movements', ['ingredient_id' => $ingredient->id]) }}" class="btn btn-sm btn-outline-primary">
                         Ver Todas
                     </a>
                 </div>
@@ -317,11 +317,11 @@
                 </div>
                 <div class="card-body">
                     <div class="d-grid gap-2">
-                        <a href="{{ route('ingredients.edit', $ingredient) }}" class="btn btn-primary">
+                        <a href="{{ route('ingredients.ingredients.edit', $ingredient) }}" class="btn btn-primary">
                             <i class="bi bi-pencil"></i> Editar Ingrediente
                         </a>
                         <button type="button" class="btn btn-outline-{{ $ingredient->is_active ? 'warning' : 'success' }}" 
-                                onclick="toggleStatus('{{ route('ingredients.toggle-status', $ingredient) }}')">
+                                onclick="toggleStatus('{{ route('ingredients.ingredients.toggle-status', $ingredient) }}')">
                             <i class="bi bi-{{ $ingredient->is_active ? 'pause' : 'play' }}"></i> 
                             {{ $ingredient->is_active ? 'Desativar' : 'Ativar' }}
                         </button>
@@ -329,7 +329,7 @@
                             <i class="bi bi-arrow-up-down"></i> Movimentar Estoque
                         </a>
                         <button type="button" class="btn btn-outline-danger" 
-                                onclick="deleteIngredient('{{ route('ingredients.destroy', $ingredient) }}', '{{ $ingredient->name }}')">
+                                onclick="deleteIngredient('{{ route('ingredients.ingredients.destroy', $ingredient) }}', '{{ $ingredient->name }}')">
                             <i class="bi bi-trash"></i> Excluir
                         </button>
                     </div>
@@ -368,9 +368,10 @@
 function toggleStatus(url) {
     if (confirm('Tem certeza que deseja alterar o status deste ingrediente?')) {
         fetch(url, {
-            method: 'POST',
+            method: 'PATCH',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json',
                 'Content-Type': 'application/json',
             },
         })
